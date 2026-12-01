@@ -50,7 +50,9 @@ def main() -> int:
     except RuntimeError as err:                     # local models could not be loaded (e.g. offline first run)
         print("Cannot load the local models:", err)
         return 1
-    rag = EGRAG(paras, cfg, *models, sentence_check=True)   # revised sentence-level verifier (S4v2 / S5v2)
+    rag = EGRAG(paras, cfg, *models, sentence_check=True,    # revised sentence-level verifier (S4v2 / S5v2)
+                keep_located=True, overview=True, use_gate=False, strict_conflict=True,
+                relevance_check=True)   # interactive options, as in the app
     by_id = {p.pid: p for p in paras}
     llm = LLM(args.model, cfg)
     for qn, question in enumerate(args.questions, 1):
@@ -70,7 +72,7 @@ def main() -> int:
                 folder = Path(args.save_images)
                 folder.mkdir(parents=True, exist_ok=True)
                 png = render_evidence(pdfs[loc["doc"]], loc["page"], c.get("quote") or "",
-                                      by_id[loc["pid"]].bbox, colour=YELLOW if c["status"] == "grounded" else RED)
+                                      by_id[loc["pid"]].bbox, colour=RED if c["status"] == "contradicted" else YELLOW)
                 (folder / f"Q{qn}_claim{k}.png").write_bytes(png)
         print()
     return 0

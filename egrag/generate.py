@@ -36,6 +36,20 @@ and say that it must be checked against the organisation's own policy.
 Return JSON: {"answer": "<2-3 sentences>"}"""
 
 
+RELEVANCE = """You check whether evidence answers a question. You are given a question and quoted evidence.
+Say relevant=true only if the evidence contains information that directly answers or addresses what the question asks.
+Say relevant=false if the evidence merely mentions a word from the question, is about a different subject, or the
+question asks about something the evidence does not discuss (for example a person, company or topic the evidence only
+names in passing). Questions about the document as a whole (its topic, title, author, summary) are answered by
+evidence from the document's own text.
+Return JSON: {"relevant": true or false}"""
+
+
+def relevance_prompt(question: str, quotes: list[str]) -> tuple[str, str]:
+    evidence = "\n".join(f"- {q}" for q in quotes if q)
+    return RELEVANCE, f"Question: {question}\n\nEvidence:\n{evidence}"
+
+
 def passages(hits: list[Hit], with_ids: bool) -> str:
     lines = []
     for h in hits:

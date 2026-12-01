@@ -13,37 +13,87 @@ whole paragraph, and looks for conflicts only in sentences of the same document 
 """
 from __future__ import annotations
 
+import re
 from dataclasses import asdict
 
-from .generate import GENERAL_FALLBACK, build_prompt, normalise_claims
+from .generate import GENERAL_FALLBACK, build_prompt, normalise_claims, relevance_prompt
 from .ingest import Paragraph
 from .provenance import locate
-from .retrieve import Retriever
+from .retrieve import Hit, Retriever
 from .verify import NLI, answer_status, best_sentence, claim_status, evidence_for
 
 SYSTEMS = ["S1", "S2", "S3", "S4", "S5"]
 NOT_FOUND_TEXT = "No evidence found in your documents."
 
+# Questions about the document as a whole ("what is this paper about", "title", "summarise"). A keyword search
+# cannot match them, because no paragraph repeats the question; the opening paragraphs of each document can answer them.
+OVERVIEW = re.compile(
+    r"\b(summari[sz]\w*|overview|abstract|titled?|authors?|written by|tl;?dr|gist"
+    r"|(main|central|key)\s+(idea|point|argument|finding|contribution|takeaway)s?)\b"
+    r"|\bwhat\b.*\b(is|are|was)\b.*\babout\b"
+    r"|\b(this|the|uploaded|attached)\s+(pdf|paper|document|doc|file|report|article|study|thesis)\b", re.I)
+OPENING_PARAS = 10         # paragraphs taken from the start of each document (title, authors, abstract, introduction)
+OPENING_MAX = 12           # at most this many opening paragraphs in total
+
+
+def is_overview(question: str) -> bool:
+    return bool(OVERVIEW.search(question))
+
+
+def _differ_in_numbers(a: str, b: str) -> bool:
+    """True when both texts contain numbers and each has one the other lacks (25 days vs 23 days)."""
+    na, nb = set(re.findall(r"\d+(?:\.\d+)?", a)), set(re.findall(r"\d+(?:\.\d+)?", b))
+    return bool(na and nb and na != nb)
+
 
 class EGRAG:
+    """keep_located and overview are interactive options (the app turns them on); the evaluated systems leave them off.
+
+    keep_located  a claim whose quote really is in the document but which the verifier could not confirm is kept and
+                  shown as "located" (evidence found, not fully verified), instead of being deleted as unsupported.
+    overview      questions about the document as a whole also receive the opening paragraphs of each document.
+    strict_conflict  a conflict is reported only when the two passages give different numbers (25 vs 23 days); this
+                  avoids false conflicts where the small NLI model misreads a restatement as a contradiction.
+    relevance_check  one extra model call asks whether the located evidence actually answers the question; if not the
+                  answer is "no evidence found". Stops a supported-but-off-topic claim (a question about a person or
+                  company the document only mentions in passing) from being shown as grounded.
+    """
+
     def __init__(self, paragraphs: list[Paragraph], cfg: dict, embedder=None, reranker=None, nli=None,
-                 use_quote=True, use_verifier=True, use_gate=True, sentence_check=False):
+                 use_quote=True, use_verifier=True, use_gate=True, sentence_check=False,
+                 keep_located=False, overview=False, strict_conflict=False, relevance_check=False):
         r, g = cfg["retrieval"], cfg["guardrails"]
         self.cfg, self.top_k = cfg, r["top_k"]
         self.retriever = Retriever(paragraphs, embedder, reranker, r["candidates"], r["rrf_k"])
         self.nli = NLI(nli) if (nli is not None and use_verifier) else None
         self.use_quote, self.use_gate = use_quote, use_gate
         self.sentence_check = sentence_check        # revised verifier: sentence-level evidence, same-document conflicts
+        self.keep_located, self.overview, self.strict_conflict = keep_located, overview, strict_conflict
+        self.relevance_check = relevance_check
         self.gate_t, self.entail_t = g["sufficiency_threshold"], g["entail_threshold"]
         self.contra_t, self.quote_min = g["contradict_threshold"], g["quote_match_min"]
 
+    def _opening(self) -> list[Hit]:
+        seen: dict[str, int] = {}
+        hits = []
+        for p in self.retriever.paras:               # paragraphs are stored in reading order
+            if seen.get(p.doc, 0) < OPENING_PARAS:
+                seen[p.doc] = seen.get(p.doc, 0) + 1
+                hits.append(Hit(p, 0.0))
+        return hits[:OPENING_MAX]
+
     def answer(self, question: str, system: str, llm) -> dict:
         hits = [] if system == "S1" else self.retriever.search(question, self.top_k)
+        whole_doc = self.overview and system != "S1" and is_overview(question)
+        if whole_doc:                                # retrieved paragraphs first, then the opening paragraphs
+            have = {h.para.pid for h in hits}
+            hits = hits + [h for h in self._opening() if h.para.pid not in have]
         out = {"system": system, "question": question, "hits": [(h.para.pid, round(h.score, 4)) for h in hits],
-               "best_score": round(hits[0].score, 4) if hits else None, "general_answer": None}
+               "best_score": round(hits[0].score, 4) if hits else None, "general_answer": None,
+               "overview_question": whole_doc}
 
         # sufficiency gate (S5): weak retrieval -> do not ask the LLM to ground anything
-        if system == "S5" and self.use_gate and (not hits or hits[0].score < self.gate_t):
+        if system == "S5" and self.use_gate and not whole_doc and (not hits or hits[0].score < self.gate_t):
             return self._not_found(out, question, llm, reason="gate")
 
         sys_prompt, user_prompt = build_prompt(system, question, hits)
@@ -77,12 +127,21 @@ class EGRAG:
             kept = [c for c in claims if c["status"] != "unsupported"]
             out["removed_claims"] = [c["text"] for c in claims if c["status"] == "unsupported"]
             claims = kept
-            if not any(c["status"] in ("grounded", "contradicted") for c in claims):
+            if not any(c["status"] in ("grounded", "contradicted", "located") for c in claims):
                 out.update(claims=[], status="not_found")
                 return self._not_found(out, question, llm, reason="no_grounded_claims")
             out["answer"] = " ".join(c["text"] for c in claims)
+        if self.relevance_check and not whole_doc and not self._answers_question(question, claims, llm):
+            out.update(claims=[], status="not_found", off_topic_claims=[c["text"] for c in claims])
+            return self._not_found(out, question, llm, reason="irrelevant") if system == "S5" else out
         out.update(claims=claims, status=answer_status(claims))
         return out
+
+    def _answers_question(self, question: str, claims: list[dict], llm) -> bool:
+        """The verifier shows that a claim is supported by its quote; this shows that the quote answers the question."""
+        quotes = [c.get("quote") or c["location"]["snippet"] for c in claims if c.get("location")][:6]
+        resp = llm.chat(*relevance_prompt(question, quotes))
+        return bool((resp["json"] or {}).get("relevant"))
 
     def _verify(self, claims: list[dict], paras: list[Paragraph]) -> None:
         by_id = {p.pid: p for p in paras}
@@ -98,12 +157,16 @@ class EGRAG:
             premise = evidence_for(own.text, c.get("quote", "")) if self.sentence_check else own.text
             p = self.nli.probs([(premise, c["text"])])[0]
             c.update(status=claim_status(p, self.entail_t, self.contra_t), **p)
+            if c["status"] == "unsupported" and self.keep_located:
+                c["status"] = "located"                 # the quote is in the document; the paraphrase is not confirmed
             if c["status"] == "grounded":               # does another retrieved paragraph disagree?
                 others = [q for q in paras if q.pid != own.pid and (not self.sentence_check or q.doc == own.doc)]
                 pairs = [(q, q.text if not self.sentence_check else best_sentence(q.text, c["text"])) for q in others]
                 pairs = [(q, t) for q, t in pairs if t]
-                for (q, _), pq in zip(pairs, self.nli.probs([(t, c["text"]) for _, t in pairs])):
+                for (q, t), pq in zip(pairs, self.nli.probs([(t, c["text"]) for _, t in pairs])):
                     if pq["contradict"] >= self.contra_t and pq["contradict"] > pq["entail"]:
+                        if self.strict_conflict and not _differ_in_numbers(t, c["text"]):
+                            continue                    # a restatement the small NLI model misread, not a real conflict
                         c["conflict"], c["conflict_with"] = True, q.pid
                         break
 

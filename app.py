@@ -18,6 +18,7 @@ from egrag.retrieve import load_local_models
 
 BADGE = {"grounded": "🟢 Grounded in your documents", "conflict": "🟠 Conflicting evidence in your documents",
          "contradicted": "🔴 Contradicted by your documents", "not_found": "⚪ No evidence found in your documents",
+         "located": "🟡 Evidence found in your documents, not fully verified",
          "n/a": "ℹ️ Baseline system: no evidence check"}
 
 st.set_page_config(page_title="EG-RAG", layout="wide")
@@ -52,7 +53,10 @@ def build_index(files: tuple[tuple[str, bytes], ...], use_corpus: bool):
         if pdf:
             pdfs[p[0].doc] = pdf
     embedder, reranker, nli = models()
-    return EGRAG(paras, cfg, embedder, reranker, nli, sentence_check=True), pdfs, {p.pid: p for p in paras}, warnings
+    rag = EGRAG(paras, cfg, embedder, reranker, nli, sentence_check=True,
+                keep_located=True, overview=True, use_gate=False, strict_conflict=True,
+                relevance_check=True)   # interactive options: see egrag/pipeline.py
+    return rag, pdfs, {p.pid: p for p in paras}, warnings
 
 
 st.title("EG-RAG · answers with located evidence")
@@ -95,8 +99,11 @@ with st.spinner("Retrieving, answering and verifying…"):
 
 st.subheader(BADGE.get(result["status"], result["status"]))
 st.write(result.get("answer") or "")
+if result["status"] == "located":
+    st.caption("The quoted sentences below are in your documents. The checker could not confirm that the answer "
+               "restates them exactly, so read the highlighted text before relying on it.")
 if result.get("removed_claims"):
-    st.caption(f"{len(result['removed_claims'])} claim(s) removed because no evidence supported them.")
+    st.caption(f"{len(result['removed_claims'])} claim(s) removed because no quote in the documents supported them.")
 
 claims = [c for c in result.get("claims", []) if c.get("location")]
 if claims:
@@ -111,7 +118,7 @@ if claims:
     para = para_by_id.get(loc["pid"])
     if para and loc["doc"] in pdfs and loc["page"]:
         quote = claims[pick].get("quote") or para.text
-        colour = YELLOW if claims[pick]["status"] == "grounded" else RED
+        colour = RED if claims[pick]["status"] == "contradicted" else YELLOW
         try:
             st.image(render_evidence(pdfs[loc["doc"]], loc["page"], quote, para.bbox, colour=colour),
                      caption=f"{loc['doc']} · page {loc['page']} · paragraph {loc['paragraph']}")

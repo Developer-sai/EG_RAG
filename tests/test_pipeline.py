@@ -90,6 +90,11 @@ def test_conflict_is_detected(rag):
          "quote": "Full-time employees are entitled to 25 working days of annual leave per leave year"}]}})
     out = rag.answer(q, "S5", llm)
     assert out["status"] == "conflict" and out["claims"][0]["conflict_with"] == f"{HB}-p3-4"
+    strict = EGRAG(rag.retriever.paras, CFG, StubEmbedder(), StubReranker(), StubNLI(), strict_conflict=True)
+    assert strict.answer(q, "S5", llm)["status"] == "conflict"                       # 25 vs 23 days still reported
+    from egrag.pipeline import _differ_in_numbers
+    assert not _differ_in_numbers("debt is the share of claims", "debt is the share of claims an owner cannot check")
+    assert _differ_in_numbers("staff get 23 days", "staff get 25 days")
 
 
 def test_not_found_still_answers_with_label(rag):
@@ -97,6 +102,57 @@ def test_not_found_still_answers_with_label(rag):
     out = rag.answer("Does the company pay for gym membership?", "S5", llm)
     assert out["status"] == "not_found" and out["answer"].startswith("No evidence found in your documents.")
     assert "unverified" in out["answer"]
+
+
+def test_unconfirmed_but_located_claim_is_kept_only_when_asked(corpus):
+    script = {"Core hours": {"answer": "x", "claims": [
+        {"text": "Staff have to be reachable during the core period.", "cite": f"{HB}-p1-2",
+         "quote": "Core hours, when all staff must be available, are 10:00 to 16:00."}]}}
+    q = "What are the core hours when all staff must be available?"
+    strict = EGRAG(corpus[0], CFG, StubEmbedder(), StubReranker(), StubNLI())
+    assert strict.answer(q, "S5", FakeLLM(script))["status"] == "not_found"          # evaluated behaviour is unchanged
+    soft = EGRAG(corpus[0], CFG, StubEmbedder(), StubReranker(), StubNLI(), keep_located=True)
+    out = soft.answer(q, "S5", FakeLLM(script))
+    assert out["status"] == "located" and out["claims"][0]["location"]["page"] == 1
+    bad = {"Core hours": {"answer": "x", "claims": [{"text": "Core hours are 9 to 5.", "cite": f"{HB}-p1-2",
+                                                       "quote": "core hours are nine to five"}]}}
+    assert soft.answer(q, "S5", FakeLLM(bad))["status"] == "not_found"               # an invented quote is still removed
+
+
+def test_whole_document_questions_get_the_opening_paragraphs(corpus):
+    from egrag.pipeline import is_overview
+    assert all(is_overview(t) for t in ("what is this pdf about", "what is paper title", "Summarise the document"))
+    assert not is_overview("How many days of annual leave do I get?")
+    first = corpus[0][0]
+    script = {"about": {"answer": "x", "claims": [
+        {"text": "The document is the staff handbook.", "cite": first.pid, "quote": first.text.split(".")[0]}]}}
+    on = EGRAG(corpus[0], CFG, StubEmbedder(), StubReranker(), StubNLI(), keep_located=True, overview=True)
+    out = on.answer("What is this document about?", "S5", FakeLLM(script))
+    assert first.pid in [pid for pid, _ in out["hits"]] and out["status"] != "not_found"
+    off = EGRAG(corpus[0], CFG, StubEmbedder(), StubReranker(), StubNLI())
+    assert off.answer("What is this document about?", "S5", FakeLLM(script))["status"] == "not_found"
+
+
+def test_supported_but_off_topic_claim_is_not_shown_as_grounded(corpus):
+    from egrag.generate import RELEVANCE
+
+    class Scripted(FakeLLM):
+        def __init__(self, relevant):
+            super().__init__({"Core hours": {"answer": "x", "claims": [
+                {"text": "Core hours are 10:00 to 16:00.", "cite": f"{HB}-p1-2",
+                 "quote": "Core hours, when all staff must be available, are 10:00 to 16:00."}]}})
+            self.relevant = relevant
+
+        def chat(self, system, user, json_mode=True):
+            if system == RELEVANCE:
+                return {"text": "", "json": {"relevant": self.relevant}, "model": "fake", "latency_s": 0, "usage": None}
+            return super().chat(system, user, json_mode)
+
+    q = "What are the Core hours when all staff must be available?"
+    checked = EGRAG(corpus[0], CFG, StubEmbedder(), StubReranker(), StubNLI(), relevance_check=True)
+    assert checked.answer(q, "S5", Scripted(True))["status"] == "grounded"
+    off = checked.answer(q, "S5", Scripted(False))
+    assert off["status"] == "not_found" and off["not_found_reason"] == "irrelevant" and not off["claims"]
 
 
 def test_s3_trusts_cited_id_without_checking(rag):

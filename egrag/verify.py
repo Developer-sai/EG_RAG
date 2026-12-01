@@ -13,6 +13,8 @@ Answer status (shown to the user)
                   (e.g. two versions of a policy)
     contradicted  a claim is contradicted by its own evidence
     not_found     no evidence: the answer is labelled as unverified general knowledge
+    located       (interactive option only) the quotes are in the documents but the verifier could not confirm the
+                  paraphrase: shown with its evidence and the label "evidence found, not fully verified"
 """
 from __future__ import annotations
 
@@ -85,4 +87,6 @@ def answer_status(claims: list[dict]) -> str:
         return "contradicted"
     if "grounded" in statuses:
         return "grounded"
+    if "located" in statuses:
+        return "located"
     return "not_found"

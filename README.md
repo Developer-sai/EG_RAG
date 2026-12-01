@@ -59,6 +59,16 @@ Or ask from the command line about any file or folder:
 python ask.py "C:\Users\ranga\Downloads\Generated_Not_Understood.pdf" "What is comprehension debt?" --save-images out
 ```
 
+## Interactive options (app and `ask.py`)
+
+Two options make the app usable on any uploaded document. They are **off in the evaluation**, so the reported
+S1–S5 numbers are unchanged (`egrag/pipeline.py`, `keep_located` and `overview`):
+
+* **Evidence found, not fully verified (🟡):** a claim whose quote really is in the document, but which the NLI checker
+  could not confirm, is shown with its location instead of being deleted. A quote that is not in the document is still removed.
+* **Whole-document questions** ("what is this paper about", "title", "who wrote it", "summarise") also receive the opening
+  paragraphs of each document, because no keyword search can match such a question.
+
 ## What it handles
 
 * PDF (one or two columns), DOCX/PPTX/XLSX (page numbers kept when LibreOffice is installed), TXT, MD, HTML, CSV.
@@ -78,8 +88,8 @@ The study is small on purpose: **2 PDFs, 10 questions, 2 generator models**, so 
 * 7 single-passage questions, 1 conflict question, 2 questions the documents cannot answer (`eval/questions.jsonl`)
 
 ```bash
-python run_all.py --smoke     # 3 questions per system: checks the set-up (~1 minute)
-python run_all.py             # S1-S5 x 2 generators, revised verifier S4v2/S5v2, three ablations, tables (a few minutes with the cache, 40-60 without)
+python run_all.py --smoke     # 3 questions per system: checks the set-up (a few minutes)
+python run_all.py             # S1-S5 x 2 generators, revised verifier S4v2/S5v2, three ablations, tables (a few minutes with the cache; without it the time depends on the API and was not measured)
 ```
 
 Outputs in `results/`:
