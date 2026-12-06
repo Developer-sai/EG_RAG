@@ -36,6 +36,45 @@ def test_two_column_reading_order(tmp_path):
     assert texts == ["A Wide Title That Spans Both Columns Of The Page"] + ["Left column"] * 3 + ["Right column"] * 3
 
 
+def table_pdf(path: Path) -> None:
+    """The failure seen on the Civil Service manual: a lead-in sentence, then one line per grade that never says 'leave'."""
+    doc = pymupdf.open()
+    page = doc.new_page(width=612, height=792)
+    page.insert_textbox(pymupdf.Rect(50, 60, 560, 130),
+                        "The most recent circular governing annual leave deals with the allowance for the various grades, "
+                        "the limited carry-over of leave and the reckoning of prior service. For ease of reference, "
+                        "the following are the annual leave allowances for some of the main service grades:", fontsize=11)
+    rows = ["Clerical Officer 20 days at the outset, rising to 21 after 5 years service.",
+            "Executive Officer 21 days at the outset, rising to 22 after 5 years service.",
+            "Principal Officer 31 days at the outset and after 5 years service."]
+    for i, row in enumerate(rows):
+        page.insert_textbox(pymupdf.Rect(50, 150 + 40 * i, 560, 185 + 40 * i), row, fontsize=11)
+    doc.save(path)
+
+
+def test_short_rows_are_grouped_and_get_their_lead_in(tmp_path):
+    table_pdf(tmp_path / "manual.pdf")
+    plain, _ = load_document(tmp_path / "manual.pdf")                       # default: unchanged, one paragraph per line
+    assert len(plain) == 4 and all(p.heading is None for p in plain)
+    grouped, _ = load_document(tmp_path / "manual.pdf", group_short=True)
+    assert len(grouped) == 2
+    table = grouped[1]
+    assert "Clerical Officer 20 days" in table.text and "Principal Officer 31 days" in table.text
+    assert "annual leave allowances" in table.heading and "annual leave" not in table.text   # context for ranking only
+    assert table.index_text.startswith(table.heading) and table.text == " ".join(p.text for p in plain[1:])
+    from egrag.retrieve import Retriever
+    r = Retriever(grouped, StubEmbedder(), StubReranker(), 20, 60)
+    assert r.search("how many annual days leave", 1)[0].para.pid == table.pid
+
+
+def test_interactive_option_switches_everything_on():
+    on = EGRAG([], CFG, StubEmbedder(), StubReranker(), StubNLI(), interactive=True)
+    assert (on.keep_located, on.overview, on.strict_conflict, on.relevance_check, on.show_closest) == (True,) * 5
+    assert on.interactive_prompts and not on.use_gate and on.top_k == 8
+    off = EGRAG([], CFG, StubEmbedder(), StubReranker(), StubNLI())          # the evaluation never sets it
+    assert not (off.keep_located or off.overview or off.relevance_check or off.interactive_prompts) and off.top_k == CFG["retrieval"]["top_k"]
+
+
 def test_ligatures_and_hyphenation_are_cleaned():
     assert clean("the ﬁrst ﬂoor is suf-\nficient") == "the first floor is sufficient"
 

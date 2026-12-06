@@ -1,0 +1,172 @@
+332 paragraphs from 1 document(s)
+
+Q1: What are the three main branches of the Irish Government under the Constitution?
+  STATUS: grounded
+  ANSWER: These consist of three main branches: The Legislature, The Executive, and The Judiciary
+   [1] grounded     14_Civil_Service_Induction_Manual_2008_En p.11 para 1
+       claim:   These consist of three main branches: The Legislature, The Executive, and The Judiciary
+       snippet: … the powers and functions of the main organs of Government. [These consist of three main branches: The Legislature, The Executive, and The Judiciary] • The Legislature, or the National Parliament, is called th…
+
+Q2: What is the Oireachtas, and what are its main components?
+  STATUS: grounded
+  ANSWER: The Legislature, or the National Parliament, is called the Oireachtas. This is comprised of the President, Dáil Éireann and Seanad Éireann.
+   [1] grounded     14_Civil_Service_Induction_Manual_2008_En p.11 para 1
+       claim:   The Legislature, or the National Parliament, is called the Oireachtas. This is comprised of the President, Dáil Éireann and Seanad Éireann.
+       snippet: …anches: The Legislature, The Executive, and The Judiciary • [The Legislature, or the National Parliament, is called the Oireachtas. This is comprised of the President, Dáil Éireann and Seanad Éireann.] The sole and exclusive power of making laws for the State i…
+
+Q3: What are the main responsibilities of the Irish Civil Service?
+  STATUS: grounded
+  ANSWER: In Ireland we are fortunate to have a highly developed and professional Civil Service to advise Government and implement policies to achieve our strategic national objectives. The tradition and ethos of the Irish Civil Service is one of loyalty and impartial service. Civil Servants provide a quality service to all stakeholders with discretion, openness and transparency. Irish Civil Servants are at the forefront of many European and international fora and play a key role in progressing national interests in a spirit of international co-operation.
+   [1] grounded     14_Civil_Service_Induction_Manual_2008_En p.4 para 2
+       claim:   In Ireland we are fortunate to have a highly developed and professional Civil Service to advise Government and implement policies to achieve our strategic national objectives.
+       snippet: [In Ireland we are fortunate to have a highly developed and professional Civil Service to advise Government and implement policies to achieve our strategic national objectives.] Irish Civil Servants are at the forefront of many European …
+   [2] grounded     14_Civil_Service_Induction_Manual_2008_En p.23 para 1
+       claim:   The tradition and ethos of the Irish Civil Service is one of loyalty and impartial service. Civil Servants provide a quality service to all stakeholders with discretion, openness and transparency.
+       snippet: [The tradition and ethos of the Irish Civil Service is one of loyalty and impartial service. Civil Servants provide a quality service to all stakeholders with discretion, openness and transparency.]
+   [3] grounded     14_Civil_Service_Induction_Manual_2008_En p.4 para 2
+       claim:   Irish Civil Servants are at the forefront of many European and international fora and play a key role in progressing national interests in a spirit of international co-operation.
+       snippet: …ment policies to achieve our strategic national objectives. [Irish Civil Servants are at the forefront of many European and international fora and play a key role in progressing national interests in a spirit of international co-operation.]
+
+Q4: What is the difference between the Legislature, Executive and Judiciary?
+  STATUS: grounded
+  ANSWER: The Legislature, or the National Parliament, is called the Oireachtas. This is comprised of the President, Dáil Éireann and Seanad Éireann. The sole and exclusive power of making laws for the State is vested in the Oireachtas. The Executive power of the State is exercised by or on the authority of the Government. The Government is collectively responsible for the Departments of State administered by its members, and it is responsible to Dáil Éireann. The Judiciary administers justice through the courts.
+   [1] located      14_Civil_Service_Induction_Manual_2008_En p.11 para 1
+       claim:   The Legislature, or the National Parliament, is called the Oireachtas. This is comprised of the President, Dáil Éireann and Seanad Éireann. The sole and exclusive power of making laws for the State is vested in the Oireachtas.
+       snippet: …anches: The Legislature, The Executive, and The Judiciary • [The Legislature, or the National Parliament, is called the Oireachtas. This is comprised of the President, Dáil Éireann and Seanad Éireann. The sole and exclusive power of making laws for the State is vested in the Oireachtas.] • The Executive power of the State is exercised by or on th…
+   [2] grounded     14_Civil_Service_Induction_Manual_2008_En p.11 para 1
+       claim:   The Executive power of the State is exercised by or on the authority of the Government. The Government is collectively responsible for the Departments of State administered by its members, and it is responsible to Dáil Éireann.
+       snippet: …of making laws for the State is vested in the Oireachtas. • [The Executive power of the State is exercised by or on the authority of the Government. The Government is collectively responsible for the Departments of State administered by its members, and it is responsible to Dáil Éireann.] The Taoiseach, the Tánaiste and the Minister for Finance mu…
+   [3] grounded     14_Civil_Service_Induction_Manual_2008_En p.11 para 1
+       claim:   The Judiciary administers justice through the courts.
+       snippet: … Tánaiste and the Minister for Finance must be members of • [The Judiciary administers justice through the courts.] The Constitution also provides for the Office of Attorney G…
+
+Q5: What are the responsibilities of the Taoiseach, Tánaiste and Minister for Finance?
+  STATUS: not_found
+  ANSWER: No evidence found in your documents. General answer (unverified): The Taoiseach is the head of government in Ireland, responsible for leading the executive branch and setting government policy. The Tánaiste is the deputy prime minister, acting as the second-in-command and standing in for the Taoiseach when necessary. The Minister for Finance oversees the country's financial and economic matters, including budgeting and fiscal policy. This information is general knowledge and not sourced from your documents.
+   closest (not an answer): 14_Civil_Service_Induction_Manual_2008_En p.5: THE CONSTITUTION Legislature/Oireachtas President of Ireland Dáil Éireann Seanad Éireann Executive/Government 
+   closest (not an answer): 14_Civil_Service_Induction_Manual_2008_En p.106: THE CONSTITUTION Legislature/Oireachtas President of Ireland Dáil Éireann Seanad Éireann Executive/Government 
+   closest (not an answer): 14_Civil_Service_Induction_Manual_2008_En p.1: THE CONSTITUTION Legislature/Oireachtas President of Ireland dáil Éireann Seanad Éireann Executive/Government 
+
+Q6: What are the seven main values of the Irish Civil Service?
+  STATUS: not_found
+  ANSWER: No evidence found in your documents. General answer (unverified): The seven main values of the Irish Civil Service are integrity, impartiality, professionalism, respect, openness, accountability, and leadership. This information is general knowledge and does not come from your documents, so it is unverified here.
+   closest (not an answer): 14_Civil_Service_Induction_Manual_2008_En p.24: Civil Service Values The Irish Civil Service has a reputation for high standards. The values most commonly ass
+   closest (not an answer): 14_Civil_Service_Induction_Manual_2008_En p.23: The tradition and ethos of the Irish Civil Service is one of loyalty and impartial service. Civil Servants pro
+   closest (not an answer): 14_Civil_Service_Induction_Manual_2008_En p.33: Freedom of Information The Irish Civil Service strives to operate in a spirit of openness and accountability. 
+
+Q7: What is the Civil Service Code of Standards and Behaviour?
+  STATUS: grounded
+  ANSWER: The Code of Standards and Behaviour for the Irish Civil Service was introduced in accordance with Section 10 (3) of the Standards in Public Office Act 2001. The Code is an important element of the overall framework within which all Civil Servants are expected to work. It sets out the standards required of Civil Servants in the discharge of their duties. The Code forms part of the terms and conditions of employment for all Civil Servants. Strict compliance is expected at all times. A copy of the Code is given to every new Civil Servant who is required to certify in writing that they have received and read it. Breaches of the Civil Service Code of Standards and Behaviour will constitute a breach of the terms and conditions of employment of a Civil Servant and may result in disciplinary action.
+   [1] grounded     14_Civil_Service_Induction_Manual_2008_En p.25 para 2
+       claim:   The Code of Standards and Behaviour for the Irish Civil Service was introduced in accordance with Section 10 (3) of the Standards in Public Office Act 2001. The Code is an important element of the overall framework within which all Civil Servants are expected to work. It sets out the standards required of Civil Servants in the discharge of their duties.
+       snippet: [The Code of Standards and Behaviour for the Irish Civil Service was introduced in accordance with Section 10 (3) of the Standards in Public Office Act 2001. The Code is an important element of the overall framework within which all Civil Servants are expected to work. It sets out the standards required of Civil Servants in the discharge of their duties.] The code requires all Civil Servants to:
+   [2] located      14_Civil_Service_Induction_Manual_2008_En p.25 para 6
+       claim:   The Code forms part of the terms and conditions of employment for all Civil Servants. Strict compliance is expected at all times. A copy of the Code is given to every new Civil Servant who is required to certify in writing that they have received and read it.
+       snippet: [The Code forms part of the terms and conditions of employment for all Civil Servants. Strict compliance is expected at all times. A copy of the Code is given to every new Civil Servant who is required to certify in writing that they have received and read it.]
+   [3] grounded     14_Civil_Service_Induction_Manual_2008_En p.31 para 1
+       claim:   Breaches of the Civil Service Code of Standards and Behaviour will constitute a breach of the terms and conditions of employment of a Civil Servant and may result in disciplinary action.
+       snippet: [Breaches of the Civil Service Code of Standards and Behaviour will constitute a breach of the terms and conditions of employment of a Civil Servant and may result in disciplinary action.]
+
+Q8: Why is impartiality important when dealing with members of the public?
+  STATUS: not_found
+  ANSWER: No evidence found in your documents. General answer (unverified): Impartiality is important when dealing with members of the public because it ensures fairness, builds trust, and maintains the integrity of the interaction or process. It helps prevent bias and discrimination, promoting equal treatment for everyone. This answer is general knowledge and does not come from your documents.
+   closest (not an answer): 14_Civil_Service_Induction_Manual_2008_En p.59: The Grievance Procedure is a process that seeks to deal in a fair, prompt and impartial manner with the compla
+   closest (not an answer): 14_Civil_Service_Induction_Manual_2008_En p.26: The Ethics in Public Office legislation applies the principles of openness and transparency to potential confl
+   closest (not an answer): 14_Civil_Service_Induction_Manual_2008_En p.26: The Ethics in Public Office Act 1995, imposes a statutory obligation of disclosure of interests by public offi
+
+Q9: What is a conflict of interest, and what should a Civil Servant do if one arises?
+  STATUS: grounded
+  ANSWER: Civil Servants may not at any time engage in, or be connected with, any outside business or activity which would in any way conflict with the interests of their Departments/Offices, or be inconsistent with their official positions, or interfere with the performance of their work. If a Civil Servant is in doubt about the propriety of engaging in a particular outside activity he/she should consult the Personnel Section of their Department. If a Civil Servant gets into serious financial difficulties which may compromise or be reasonably seen by others to compromise him/her in the performance of his/her duties, he/she should report the matter to the Secretary General or Head of Office.
+   [1] grounded     14_Civil_Service_Induction_Manual_2008_En p.30 para 7
+       claim:   Civil Servants may not at any time engage in, or be connected with, any outside business or activity which would in any way conflict with the interests of their Departments/Offices, or be inconsistent with their official positions, or interfere with the performance of their work.
+       snippet: [Civil Servants may not at any time engage in, or be connected with, any outside business or activity which would in any way conflict with the interests of their Departments/Offices, or be inconsistent with their official positions, or interfere with the performance of their work.] For instance, full-time professional Civil Servants must no…
+   [2] grounded     14_Civil_Service_Induction_Manual_2008_En p.30 para 8
+       claim:   If a Civil Servant is in doubt about the propriety of engaging in a particular outside activity he/she should consult the Personnel Section of their Department.
+       snippet: [If a Civil Servant is in doubt about the propriety of engaging in a particular outside activity he/she should consult the Personnel Section of their Department.]
+   [3] grounded     14_Civil_Service_Induction_Manual_2008_En p.31 para 2
+       claim:   If a Civil Servant gets into serious financial difficulties which may compromise or be reasonably seen by others to compromise him/her in the performance of his/her duties, he/she should report the matter to the Secretary General or Head of Office.
+       snippet: [If a Civil Servant gets into serious financial difficulties which may compromise or be reasonably seen by others to compromise him/her in the performance of his/her duties, he/she should report the matter to the Secretary General or Head of Office.]
+
+Q10: What are the main responsibilities of a Civil Servant regarding confidentiality and data protection?
+  STATUS: grounded
+  ANSWER: Civil Servants have a statutory obligation to preserve the secrecy and integrity of the information that they have access to in the course of their official work. This is in line with the requirements of the Official Secrets Act 1963. This statutory obligation continues to apply after Civil Servants have ceased their duties whether on resignation, retirement or otherwise. Work within the law, including avoiding improper disclosure of information gained in the course of their work in accordance with the Official Secrets Act 1963, and Information relating to individuals, called ‘personal data’, is collected and used in many aspects of everyday life and is used constantly by the Civil Service. The Data Protection Act 1988, regulates the collection, storage and disclosure of personal information or data which is processed by automated means. Under the amended Data Protection Act 2003, the privacy rights of individuals were further strengthened and, in particular, data protection rights were extended to include manual files. Under the Act the explicit consent of an individual is now required before personal data can be processed. The Acts give the following rights to every individual, irrespective of nationality or residence: • to establish the existence of personal data • to have access to any such data relating to him/her • to have inaccurate data rectified.
+   [1] located      14_Civil_Service_Induction_Manual_2008_En p.33 para 4
+       claim:   Civil Servants have a statutory obligation to preserve the secrecy and integrity of the information that they have access to in the course of their official work. This is in line with the requirements of the Official Secrets Act 1963. This statutory obligation continues to apply after Civil Servants have ceased their duties whether on resignation, retirement or otherwise.
+       snippet: [Civil Servants have a statutory obligation to preserve the secrecy and integrity of the information that they have access to in the course of their official work. This is in line with the requirements of the Official Secrets Act 1963. This statutory obligation continues to apply after Civil Servants have ceased their duties whether on resignation, retirement or otherwise.]
+   [2] grounded     14_Civil_Service_Induction_Manual_2008_En p.25 para 4
+       claim:   Work within the law, including avoiding improper disclosure of information gained in the course of their work in accordance with the Official Secrets Act 1963, and
+       snippet: • [Work within the law, including avoiding improper disclosure of information gained in the course of their work in accordance with the Official Secrets Act 1963, and]
+   [3] located      14_Civil_Service_Induction_Manual_2008_En p.32 para 2
+       claim:   Information relating to individuals, called ‘personal data’, is collected and used in many aspects of everyday life and is used constantly by the Civil Service. The Data Protection Act 1988, regulates the collection, storage and disclosure of personal information or data which is processed by automated means. Under the amended Data Protection Act 2003, the privacy rights of individuals were further strengthened and, in particular, data protection rights were extended to include manual files. Under the Act the explicit consent of an individual is now required before personal data can be processed.
+       snippet: [Information relating to individuals, called ‘personal data’, is collected and used in many aspects of everyday life and is used constantly by the Civil Service. The Data Protection Act 1988, regulates the collection, storage and disclosure of personal information or data which is processed by automated means. Under the amended Data Protection Act 2003, the privacy rights of individuals were further strengthened and, in particular, data protection rights were extended to include manual files. Under the Act the explicit consent of an individual is now required before personal data can be processed.]
+   [4] grounded     14_Civil_Service_Induction_Manual_2008_En p.32 para 3
+       claim:   The Acts give the following rights to every individual, irrespective of nationality or residence: • to establish the existence of personal data • to have access to any such data relating to him/her • to have inaccurate data rectified.
+       snippet: [The Acts give the following rights to every individual, irrespective of nationality or residence: • to establish the existence of personal data • to have access to any such data relating to him/her • to have inaccurate data rectified.]
+
+Q11: How long is the normal probationary period for a new Civil Servant, and what factors are assessed?
+  STATUS: grounded
+  ANSWER: The normal probationary period for new entrants is one year. During probation, new entrants are assessed on efficiency, conduct, punctuality, health and sick leave record.
+   [1] grounded     14_Civil_Service_Induction_Manual_2008_En p.36 para 1
+       claim:   The normal probationary period for new entrants is one year.
+       snippet: … entrants and promotees are assessed for their suitability. [New entrants are required to serve a probationary period which normally lasts for one year], during which period they are assessed on efficiency, condu…
+   [2] grounded     14_Civil_Service_Induction_Manual_2008_En p.36 para 1
+       claim:   During probation, new entrants are assessed on efficiency, conduct, punctuality, health and sick leave record.
+       snippet: …ve a probationary period which normally lasts for one year, [during which period they are assessed on efficiency, conduct, punctuality, health and sick leave record]. If an officer’s probationary service is unsatisfactory the…
+
+Q12: What are annual increments, and how are they awarded?
+  STATUS: grounded
+  ANSWER: Annual increments are increases in pay given annually on the anniversary of appointment provided performance is satisfactory. PMDS ratings are used in decisions relating to the awarding of increments.
+   [1] located      14_Civil_Service_Induction_Manual_2008_En p.36 para 3
+       claim:   Annual increments are increases in pay given annually on the anniversary of appointment provided performance is satisfactory.
+       snippet: …n a pay scale with annual increments up to a maximum level. [The annual increment is normally paid on the anniversary of appointment provided performance during the year is satisfactory.]
+   [2] grounded     14_Civil_Service_Induction_Manual_2008_En p.64 para 7
+       claim:   PMDS ratings are used in decisions relating to the awarding of increments.
+       snippet: [PMDS ratings are used in decisions relating to the awarding of increments, assignments to higher scales and eligibility for promotion, as well as identifying under-performance.]
+
+Q13: What is the difference between certified and uncertified sick leave?
+  STATUS: grounded
+  ANSWER: Uncertified sick leave is allowed up to seven days in any twelve months for short illnesses. Certified sick leave requires a medical certificate if absence exceeds two working days. Certified sick leave may be granted with full pay up to six months in one year and half pay thereafter.
+   [1] located      14_Civil_Service_Induction_Manual_2008_En p.40 para 4
+       claim:   Uncertified sick leave is allowed up to seven days in any twelve months for short illnesses.
+       snippet: [Up to seven days uncertified sick leave may be permitted in any period of twelve months. The purpose of uncertified sick leave is to allow for recovery from illness which is likely to last only a day or two.] Any case where the facts appear to show that an officer is …
+   [2] grounded     14_Civil_Service_Induction_Manual_2008_En p.40 para 1
+       claim:   Certified sick leave requires a medical certificate if absence exceeds two working days.
+       snippet: forwarded as soon as possible to Personnel Division. [If sick absence lasts more than two working days a medical certificate from a doctor, stating the nature of the illness and the length of the absence, should be provided to the Personnel Section.] This certificate should be sent in no later than the third …
+   [3] grounded     14_Civil_Service_Induction_Manual_2008_En p.40 para 6
+       claim:   Certified sick leave may be granted with full pay up to six months in one year and half pay thereafter.
+       snippet: [Full pay during properly certified sick absence (provided there is no evidence of permanent disability for service) may be allowed, up to a maximum of six months in one year, and half pay thereafter, subject to a maximum of twelve months sick leave in any period of four years or less.]
+
+Q14: What is the Performance Management Development System (PMDS), and what are its three stages?
+  STATUS: grounded
+  ANSWER: The Performance Management Development System (PMDS) is a way of describing how a person’s individual work performance, career and development needs are managed. PMDS provides a framework for aligning individual and team performance with the goals of the organisation. The annual PMDS cycle comprises of three stages: • Performance Planning • Ongoing Management of Performance • Annual Performance and Development Review.
+   [1] grounded     14_Civil_Service_Induction_Manual_2008_En p.63 para 3
+       claim:   The Performance Management Development System (PMDS) is a way of describing how a person’s individual work performance, career and development needs are managed. PMDS provides a framework for aligning individual and team performance with the goals of the organisation.
+       snippet: [The Performance Management Development System (PMDS) is a way of describing how a person’s individual work performance, career and development needs are managed. PMDS provides a framework for aligning individual and team performance with the goals of the organisation.] This is achieved by greater clarity in setting objectives a…
+   [2] grounded     14_Civil_Service_Induction_Manual_2008_En p.63 para 4
+       claim:   The annual PMDS cycle comprises of three stages: • Performance Planning • Ongoing Management of Performance • Annual Performance and Development Review.
+       snippet: [The annual PMDS cycle comprises of three stages: • Performance Planning • Ongoing Management of Performance • Annual Performance and Development Review.]
+
+Q15: What are the two main routes to promotion within the Irish Civil Service?
+  STATUS: grounded
+  ANSWER: There are two routes to promotion: • External via the Civil Service-wide promotion process, and • Internal via the promotion processes within individual Departments.
+   [1] grounded     14_Civil_Service_Induction_Manual_2008_En p.62 para 1
+       claim:   There are two routes to promotion: • External via the Civil Service-wide promotion process, and • Internal via the promotion processes within individual Departments.
+       snippet: Promotion in The Irish Civil Service [There are two routes to promotion: • External via the Civil Service-wide promotion process, and • Internal via the promotion processes within individual Departments.] The recruitment, assessment and selection body for the Civi…
+
+
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]
+Loading weights:  35%|███▍      | 36/103 [00:00<00:00, 354.73it/s]
+Loading weights: 100%|██████████| 103/103 [00:00<00:00, 931.59it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+
+Loading weights:   0%|          | 0/105 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 105/105 [00:00<00:00, 1394.12it/s]
+C:\Users\ranga\OneDrive\Desktop\Thesis\Code\.venv\Lib\site-packages\torch\jit\_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+
+Loading weights:   0%|          | 0/106 [00:00<?, ?it/s]
+Loading weights:   5%|▍         | 5/106 [00:00<00:02, 47.78it/s]
+Loading weights:  20%|█▉        | 21/106 [00:00<00:00, 99.56it/s]
+Loading weights:  29%|██▉       | 31/106 [00:00<00:00, 84.13it/s]
+Loading weights:  38%|███▊      | 40/106 [00:00<00:00, 80.05it/s]
+Loading weights: 100%|██████████| 106/106 [00:00<00:00, 208.54it/s]

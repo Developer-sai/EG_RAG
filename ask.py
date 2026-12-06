@@ -31,11 +31,11 @@ def main() -> int:
     src = Path(args.source)
     try:
         if src.is_dir():
-            paras, pdfs, warnings = load_folder(src)
+            paras, pdfs, warnings = load_folder(src, group_short=True)
             for w in warnings:
                 print("skipped:", w)
         else:
-            paras, pdf = load_document(src)
+            paras, pdf = load_document(src, group_short=True)
             pdfs = {paras[0].doc: pdf} if pdf else {}
     except IngestError as err:
         print("Cannot read the document:", err)
@@ -50,9 +50,7 @@ def main() -> int:
     except RuntimeError as err:                     # local models could not be loaded (e.g. offline first run)
         print("Cannot load the local models:", err)
         return 1
-    rag = EGRAG(paras, cfg, *models, sentence_check=True,    # revised sentence-level verifier (S4v2 / S5v2)
-                keep_located=True, overview=True, use_gate=False, strict_conflict=True,
-                relevance_check=True)   # interactive options, as in the app
+    rag = EGRAG(paras, cfg, *models, interactive=True)       # interactive options, as in the app (egrag/pipeline.py)
     by_id = {p.pid: p for p in paras}
     llm = LLM(args.model, cfg)
     for qn, question in enumerate(args.questions, 1):
@@ -62,6 +60,9 @@ def main() -> int:
             print(f"Q{qn}: {question}\n  ERROR: {err}\n")
             continue
         print(f"Q{qn}: {question}\n  STATUS: {out['status']}\n  ANSWER: {out.get('answer', '')}")
+        if out["status"] == "not_found":
+            for c in out.get("closest", []):
+                print(f"   closest (not an answer): {c['doc']} p.{c['page']}: {c['text'][:110]}")
         for k, c in enumerate(out.get("claims", []), 1):
             loc = c.get("location")
             where = f"{loc['doc']} p.{loc['page']} para {loc['paragraph']}" if loc else "no location"

@@ -35,7 +35,7 @@ def build_index(files: tuple[tuple[str, bytes], ...], use_corpus: bool):
     paras, pdfs, warnings, used = [], {}, [], set()
     if use_corpus:
         for folder in (cfg["paths"]["raw"], cfg["paths"]["synthetic"]):
-            p, f, w = load_folder(ROOT / folder)
+            p, f, w = load_folder(ROOT / folder, group_short=True)
             p = [x for x in p if x.doc in cfg["corpus"]]
             paras, warnings = paras + p, warnings + w
             pdfs |= {d: path for d, path in f.items() if d in cfg["corpus"]}
@@ -45,7 +45,7 @@ def build_index(files: tuple[tuple[str, bytes], ...], use_corpus: bool):
         path = tmp / Path(name).name
         path.write_bytes(data)
         try:
-            p, pdf = load_document(path, unique_id(safe_id(path.stem), used))
+            p, pdf = load_document(path, unique_id(safe_id(path.stem), used), group_short=True)
         except IngestError as err:
             warnings.append(str(err))
             continue
@@ -53,9 +53,7 @@ def build_index(files: tuple[tuple[str, bytes], ...], use_corpus: bool):
         if pdf:
             pdfs[p[0].doc] = pdf
     embedder, reranker, nli = models()
-    rag = EGRAG(paras, cfg, embedder, reranker, nli, sentence_check=True,
-                keep_located=True, overview=True, use_gate=False, strict_conflict=True,
-                relevance_check=True)   # interactive options: see egrag/pipeline.py
+    rag = EGRAG(paras, cfg, embedder, reranker, nli, interactive=True)   # interactive options: see egrag/pipeline.py
     return rag, pdfs, {p.pid: p for p in paras}, warnings
 
 
@@ -104,6 +102,10 @@ if result["status"] == "located":
                "restates them exactly, so read the highlighted text before relying on it.")
 if result.get("removed_claims"):
     st.caption(f"{len(result['removed_claims'])} claim(s) removed because no quote in the documents supported them.")
+if result["status"] == "not_found" and result.get("closest"):
+    with st.expander("Closest text in your documents (not an answer to the question)"):
+        for c in result["closest"]:
+            st.markdown(f"**{c['doc']}, page {c['page']}** · {c['text']}")
 
 claims = [c for c in result.get("claims", []) if c.get("location")]
 if claims:

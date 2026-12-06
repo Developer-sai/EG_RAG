@@ -34,12 +34,12 @@ class Retriever:
                  candidates: int = 20, rrf_k: int = 60):
         self.paras = paragraphs
         self.candidates, self.rrf_k = candidates, rrf_k
-        self.bm25 = BM25Okapi([tokenize(p.text) or ["_"] for p in paragraphs]) if paragraphs else None
+        self.bm25 = BM25Okapi([tokenize(p.index_text) or ["_"] for p in paragraphs]) if paragraphs else None
         self.embedder = embedder
         self.reranker = reranker
         self.vectors = None
         if self.embedder is not None and paragraphs:
-            self.vectors = np.asarray(self.embedder.encode([p.text for p in paragraphs], normalize_embeddings=True))
+            self.vectors = np.asarray(self.embedder.encode([p.index_text for p in paragraphs], normalize_embeddings=True))
 
     # --- individual rankers -------------------------------------------------
     def bm25_rank(self, query: str) -> list[int]:
@@ -64,7 +64,7 @@ class Retriever:
         shortlist = sorted(fused, key=fused.get, reverse=True)[: self.candidates]
         if self.reranker is None:
             return [Hit(self.paras[i], fused[i]) for i in shortlist[:top_k]]
-        scores = np.asarray(self.reranker.predict([(query, self.paras[i].text) for i in shortlist]), dtype=float)
+        scores = np.asarray(self.reranker.predict([(query, self.paras[i].index_text) for i in shortlist]), dtype=float)
         order = np.argsort(-scores)[:top_k]
         return [Hit(self.paras[shortlist[j]], float(scores[j])) for j in order]
 

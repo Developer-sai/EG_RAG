@@ -16,7 +16,8 @@ from __future__ import annotations
 import re
 from dataclasses import asdict
 
-from .generate import GENERAL_FALLBACK, build_prompt, normalise_claims, relevance_prompt
+from .generate import (GENERAL_FALLBACK, GENERAL_FALLBACK_INTERACTIVE, ROLE, ROLE_INTERACTIVE, build_prompt,
+                       normalise_claims, relevance_prompt)
 from .ingest import Paragraph
 from .provenance import locate
 from .retrieve import Hit, Retriever
@@ -34,6 +35,8 @@ OVERVIEW = re.compile(
     r"|\b(this|the|uploaded|attached)\s+(pdf|paper|document|doc|file|report|article|study|thesis)\b", re.I)
 OPENING_PARAS = 10         # paragraphs taken from the start of each document (title, authors, abstract, introduction)
 OPENING_MAX = 12           # at most this many opening paragraphs in total
+INTERACTIVE_TOP_K = 8      # interactive mode passes more paragraphs to the model than the evaluation (5) ...
+INTERACTIVE_CANDIDATES = 30  # ... from a longer shortlist, so a related question worded differently is still found
 
 
 def is_overview(question: str) -> bool:
@@ -57,19 +60,31 @@ class EGRAG:
     relevance_check  one extra model call asks whether the located evidence actually answers the question; if not the
                   answer is "no evidence found". Stops a supported-but-off-topic claim (a question about a person or
                   company the document only mentions in passing) from being shown as grounded.
+    interactive_prompts  the prompts speak of "your documents" (not "workplace policy") and the not-found answer does
+                  not tell the user to check an organisation's policy.
+    show_closest  a not-found answer also lists the three closest passages, labelled as not an answer.
+    interactive   turns on all of the above, switches the sufficiency gate off and uses a deeper retrieval
+                  (8 paragraphs from 30 candidates). Used by app.py and ask.py; the evaluation never sets it.
     """
 
     def __init__(self, paragraphs: list[Paragraph], cfg: dict, embedder=None, reranker=None, nli=None,
                  use_quote=True, use_verifier=True, use_gate=True, sentence_check=False,
-                 keep_located=False, overview=False, strict_conflict=False, relevance_check=False):
+                 keep_located=False, overview=False, strict_conflict=False, relevance_check=False,
+                 interactive_prompts=False, show_closest=False, interactive=False):
         r, g = cfg["retrieval"], cfg["guardrails"]
-        self.cfg, self.top_k = cfg, r["top_k"]
-        self.retriever = Retriever(paragraphs, embedder, reranker, r["candidates"], r["rrf_k"])
+        top_k, candidates = r["top_k"], r["candidates"]
+        if interactive:                              # everything the app and ask.py use; the evaluation leaves it off
+            keep_located = overview = strict_conflict = relevance_check = interactive_prompts = show_closest = True
+            use_gate, sentence_check = False, True
+            top_k, candidates = max(top_k, INTERACTIVE_TOP_K), max(candidates, INTERACTIVE_CANDIDATES)
+        self.cfg, self.top_k = cfg, top_k
+        self.retriever = Retriever(paragraphs, embedder, reranker, candidates, r["rrf_k"])
         self.nli = NLI(nli) if (nli is not None and use_verifier) else None
         self.use_quote, self.use_gate = use_quote, use_gate
         self.sentence_check = sentence_check        # revised verifier: sentence-level evidence, same-document conflicts
         self.keep_located, self.overview, self.strict_conflict = keep_located, overview, strict_conflict
         self.relevance_check = relevance_check
+        self.interactive_prompts, self.show_closest = interactive_prompts, show_closest
         self.gate_t, self.entail_t = g["sufficiency_threshold"], g["entail_threshold"]
         self.contra_t, self.quote_min = g["contradict_threshold"], g["quote_match_min"]
 
@@ -91,12 +106,17 @@ class EGRAG:
         out = {"system": system, "question": question, "hits": [(h.para.pid, round(h.score, 4)) for h in hits],
                "best_score": round(hits[0].score, 4) if hits else None, "general_answer": None,
                "overview_question": whole_doc}
+        if self.show_closest:                        # what the search found, shown even when it is not an answer
+            out["closest"] = [{"pid": h.para.pid, "doc": h.para.doc, "page": h.para.page,
+                               "text": h.para.text[:240]} for h in hits[:3]]
 
         # sufficiency gate (S5): weak retrieval -> do not ask the LLM to ground anything
         if system == "S5" and self.use_gate and not whole_doc and (not hits or hits[0].score < self.gate_t):
             return self._not_found(out, question, llm, reason="gate")
 
         sys_prompt, user_prompt = build_prompt(system, question, hits)
+        if self.interactive_prompts:
+            sys_prompt = sys_prompt.replace(ROLE, ROLE_INTERACTIVE, 1)
         resp = llm.chat(sys_prompt, user_prompt)
         data = resp["json"] or {}
         out.update(answer=str(data.get("answer", resp["text"])), model=resp["model"],
@@ -171,7 +191,12 @@ class EGRAG:
                         break
 
     def _not_found(self, out: dict, question: str, llm, reason: str) -> dict:
-        resp = llm.chat(GENERAL_FALLBACK, f"Question: {question}")
+        if self.interactive_prompts:        # no model answer from general knowledge: it can contradict the document
+            out.update(status="not_found", claims=[], not_found_reason=reason, answer=NOT_FOUND_TEXT,
+                       general_answer="")
+            return out
+        resp = llm.chat(GENERAL_FALLBACK_INTERACTIVE if self.interactive_prompts else GENERAL_FALLBACK,
+                        f"Question: {question}")
         general = (resp["json"] or {}).get("answer", resp["text"])
         out.update(status="not_found", claims=[], not_found_reason=reason,
                    answer=f"{NOT_FOUND_TEXT} General answer (unverified): {general}", general_answer=general)

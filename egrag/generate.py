@@ -11,6 +11,8 @@ from .retrieve import Hit
 
 ROLE = "You answer employees' questions about workplace policy documents."
 
+ROLE_INTERACTIVE = "You answer questions about the user's own documents."     # any document, not only workplace policy
+
 LLM_ONLY = ROLE + """ Answer from your general knowledge.
 Return JSON: {"answer": "<2-4 sentences>", "claims": ["<one factual statement per item>"]}"""
 
@@ -34,6 +36,10 @@ Return JSON: {"answer": "<2-4 sentences>", "not_found": false,
 GENERAL_FALLBACK = ROLE + """ The user's documents do not contain the answer. Give a short, cautious general answer
 and say that it must be checked against the organisation's own policy.
 Return JSON: {"answer": "<2-3 sentences>"}"""
+
+GENERAL_FALLBACK_INTERACTIVE = ROLE_INTERACTIVE + """ The user's documents do not contain the answer. Give a short general
+answer if you know it, and say that it does not come from their documents and is unverified.
+Return JSON: {"answer": "<1-3 sentences>"}"""
 
 
 RELEVANCE = """You check whether evidence answers a question. You are given a question and quoted evidence.

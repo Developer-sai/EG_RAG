@@ -5,7 +5,7 @@ Lakshmi Ranga Sai Gajulapalli (25205692). Supervisor: Syed Abidi.
 
 Ask a question about your own documents. EG-RAG answers, shows **where** each claim comes from
 (document, page, paragraph, highlighted text) and labels every answer with an evidence status:
-🟢 grounded · 🟠 conflicting evidence · 🔴 contradicted · ⚪ no evidence found (an unverified general answer is still given).
+🟢 grounded · 🟠 conflicting evidence · 🔴 contradicted · ⚪ no evidence found (the evaluated S5 adds a labelled general answer; the interactive app shows none).
 
 ## How it works (one file per step)
 
@@ -24,7 +24,7 @@ upload ─► ingest.py ─► retrieve.py ─► generate.py ─► provenance.
 | Generate | `egrag/generate.py`, `egrag/llm.py` | OpenRouter LLM, JSON output, temperature 0, disk cache | the LLM cites a paragraph id and copies a quote; it never writes a page number |
 | Provenance | `egrag/provenance.py` | exact, then fuzzy string matching of the quote | location is looked up, so it cannot be hallucinated |
 | Verify | `egrag/verify.py` | DeBERTa NLI cross-encoder | entailed → grounded, contradicted, unsupported; disagreement between paragraphs → conflict |
-| Guardrails | `egrag/pipeline.py` | sufficiency gate + removal of unsupported claims | with no evidence: "No evidence found in your documents" + labelled general answer |
+| Guardrails | `egrag/pipeline.py` | sufficiency gate + removal of unsupported claims | with no evidence: "No evidence found in your documents" (+ labelled general answer in the evaluated S5, none in the interactive app) |
 | Show | `app.py`, `egrag/highlight.py` | Streamlit + PyMuPDF highlight | the user sees the exact text on the page |
 
 The five systems compared in the report are in `egrag/pipeline.py`:
@@ -40,7 +40,7 @@ pip install -r requirements.txt    # first install downloads PyTorch (~1-2 GB)
 copy .env.example .env             # macOS/Linux: cp .env.example .env
 # open .env and paste your OpenRouter key: OPENROUTER_API_KEY=sk-or-...
 python -m egrag.llm --check        # confirms the model ids in config.yaml exist on OpenRouter
-python -m pytest -q                # 25 offline tests, no key needed
+python -m pytest -q                # 30 offline tests, no key needed
 ```
 
 The three local models (embedder, re-ranker, NLI) download from Hugging Face on first use (~400 MB).
@@ -61,13 +61,25 @@ python ask.py "C:\Users\ranga\Downloads\Generated_Not_Understood.pdf" "What is c
 
 ## Interactive options (app and `ask.py`)
 
-Two options make the app usable on any uploaded document. They are **off in the evaluation**, so the reported
-S1–S5 numbers are unchanged (`egrag/pipeline.py`, `keep_located` and `overview`):
+`EGRAG(..., interactive=True)` and `load_document(..., group_short=True)` make the app usable on any uploaded
+document. They are **off in the evaluation**, so the reported S1–S5 numbers are unchanged (the retrieval for the 10
+evaluation questions is identical to the saved run). What they do (`egrag/pipeline.py`, `egrag/ingest.py`):
 
+* **Short rows are grouped with their lead-in.** A table row such as "Executive Officer 21 days at the outset…" never says
+  what it is about, so a question like "how many annual days leave" could not find it (it ranked 17th). Consecutive short
+  blocks on a page become one unit (the whole table), and the sentence ending in ":" that introduces it is added as retrieval
+  context only, never as a citation. On the Civil Service manual the leave table now ranks 1st–2nd for the same question.
 * **Evidence found, not fully verified (🟡):** a claim whose quote really is in the document, but which the NLI checker
   could not confirm, is shown with its location instead of being deleted. A quote that is not in the document is still removed.
 * **Whole-document questions** ("what is this paper about", "title", "who wrote it", "summarise") also receive the opening
   paragraphs of each document, because no keyword search can match such a question.
+* **Relevance check:** one extra model call asks whether the located evidence answers the question; if not, "No evidence found".
+  This stops a supported but off-topic claim (a question about a person the document only mentions in passing).
+* **Deeper retrieval** (8 paragraphs from 30 candidates), prompts that fit any document, a conflict is reported only when
+  the passages give different numbers, and a "not found" answer gives no general-knowledge answer (it could contradict the document, e.g. a wrong list of values) and lists the three closest passages, labelled as not an answer.
+
+Extra experiment on an unseen 106-page manual: `python eval/run_manual.py` (15 questions, 5 of them off-topic; the PDF
+goes in `data/extra/`, which is git-ignored). Results are written to `results/manual/`.
 
 ## What it handles
 

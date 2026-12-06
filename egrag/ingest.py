@@ -42,6 +42,12 @@ class Paragraph:
     start: int          # character offset of this paragraph in the document text
     end: int
     bbox: tuple | None  # (x0, y0, x1, y1) on the page, for highlighting
+    heading: str | None = None      # nearest heading above (only set with group_short); used for ranking, never cited
+
+    @property
+    def index_text(self) -> str:
+        """What the retriever indexes: the heading gives a table row or list item its topic."""
+        return f"{self.heading}. {self.text}" if self.heading else self.text
 
     def as_dict(self) -> dict:
         return asdict(self)
@@ -87,7 +93,50 @@ def reading_order(blocks: list, width: float) -> list:
     return by_y(above) + by_y(left) + by_y(right) + by_y(below)
 
 
-def read_pdf(path: Path, doc_id: str) -> list[Paragraph]:
+SHORT_BLOCK = 160       # blocks shorter than this are candidates for grouping (table rows, list items)
+GROUP_MAX = 900         # a grouped unit never grows beyond this many characters
+LEAD_IN_BACK = 3        # a short unit looks at this many units before it for a lead-in sentence ending in ":"
+LEAD_IN_CHARS = 220     # ... and borrows its last characters as retrieval context
+
+
+def looks_like_heading(text: str) -> bool:
+    """A short line without sentence punctuation, e.g. "Annual Leave" or "VIII. WHY IT KEEPS HAPPENING"."""
+    return (3 <= len(text) <= 70 and len(text.split()) <= 9 and not text.endswith((".", ",", ";", ":"))
+            and bool(re.search(r"[A-Za-z]{3}", text)) and text[0].isalnum())
+
+
+def group_short_units(units: list[list]) -> list[list]:
+    """Merge runs of consecutive short blocks of one page into a single unit.
+
+    A table row such as "Executive Officer 21 days at the outset ..." does not say what it is about; the text
+    that does ("annual leave allowances") is in another block. Joined, the whole table is one passage that can be
+    found, cited and highlighted. Each unit is [text, bbox, heading, short]; short is True for table-like units."""
+    out: list[list] = []
+    for text, bbox, heading, _ in units:
+        last = out[-1] if out else None
+        if (last and len(text) < SHORT_BLOCK and last[3] and len(last[0]) + len(text) < GROUP_MAX):
+            last[0] = f"{last[0]} {text}"
+            last[1] = (min(last[1][0], bbox[0]), min(last[1][1], bbox[1]), max(last[1][2], bbox[2]), max(last[1][3], bbox[3]))
+        else:
+            out.append([text, bbox, heading, len(text) < SHORT_BLOCK])
+    return out
+
+
+def add_lead_in(paras: list[Paragraph], short_ids: set[str]) -> None:
+    """A table or list is introduced by a sentence ending in ":" ("...the following are the annual leave allowances:").
+    Give each short unit the end of that sentence as retrieval context, looking back a few units, across pages."""
+    for i, p in enumerate(paras):
+        if p.pid not in short_ids:
+            continue
+        for q in reversed(paras[max(0, i - LEAD_IN_BACK): i]):
+            if q.text.endswith(":"):
+                p.heading = q.text[-LEAD_IN_CHARS:]
+                break
+
+
+def read_pdf(path: Path, doc_id: str, group_short: bool = False) -> list[Paragraph]:
+    """group_short (interactive mode): merge short consecutive blocks and attach the nearest heading for ranking.
+    Off in the evaluation, so paragraph ids and cached prompts do not change."""
     try:
         pdf = pymupdf.open(path)
     except Exception as err:
@@ -102,16 +151,27 @@ def read_pdf(path: Path, doc_id: str) -> list[Paragraph]:
         raw.append([(clean(b[4]), tuple(round(v, 1) for v in b[:4])) for b in reading_order(blocks, w)])
     pdf.close()
     furniture = _repeated_lines([[t for t, _ in blocks] for blocks in raw])
-    paras, offset = [], 0
+    paras, offset, short_ids = [], 0, set()
     for page_no, blocks in enumerate(raw, start=1):
-        n = 0
+        units, heading = [], None                      # a heading only names paragraphs on its own page
         for text, bbox in blocks:
-            if len(text) < MIN_CHARS or text in furniture:
+            if text in furniture:
                 continue
-            n += 1
+            if group_short and looks_like_heading(text):
+                heading = text                          # headings shorter than MIN_CHARS are not paragraphs, but they name the next ones
+            if len(text) < MIN_CHARS:
+                continue
+            units.append([text, bbox, heading if group_short else None, False])
+        if group_short:
+            units = group_short_units(units)
+        for n, (text, bbox, head, short) in enumerate(units, start=1):
             paras.append(Paragraph(f"{doc_id}-p{page_no}-{n}", doc_id, page_no, text,
-                                   offset, offset + len(text), bbox))
+                                   offset, offset + len(text), bbox, head))
+            if short:
+                short_ids.add(paras[-1].pid)
             offset += len(text) + 1
+    if group_short:
+        add_lead_in(paras, short_ids)
     if not paras:
         raise IngestError(f"{path.name}: no text found (a scanned PDF needs OCR first)")
     return paras
@@ -141,7 +201,8 @@ def office_to_pdf(path: Path) -> Path | None:
     return pdf if pdf.exists() else None
 
 
-def load_document(path: str | Path, doc_id: str | None = None) -> tuple[list[Paragraph], Path | None]:
+def load_document(path: str | Path, doc_id: str | None = None,
+                  group_short: bool = False) -> tuple[list[Paragraph], Path | None]:
     """Return (paragraphs, pdf_path). pdf_path is used by the viewer to highlight evidence."""
     path = Path(path)
     if not path.is_file():
@@ -149,11 +210,11 @@ def load_document(path: str | Path, doc_id: str | None = None) -> tuple[list[Par
     doc_id = doc_id or safe_id(path.stem)
     suffix = path.suffix.lower()
     if suffix == ".pdf":
-        return read_pdf(path, doc_id), path
+        return read_pdf(path, doc_id, group_short), path
     if suffix in OFFICE:
         pdf = office_to_pdf(path)
         if pdf:
-            return read_pdf(pdf, doc_id), pdf
+            return read_pdf(pdf, doc_id, group_short), pdf
     try:
         from markitdown import MarkItDown          # imported lazily: only needed for non-PDF files
         text = MarkItDown(enable_plugins=False).convert(str(path)).text_content   # plugins off: safer
@@ -165,7 +226,7 @@ def load_document(path: str | Path, doc_id: str | None = None) -> tuple[list[Par
     return paras, None
 
 
-def load_folder(folder: str | Path) -> tuple[list[Paragraph], dict[str, Path], list[str]]:
+def load_folder(folder: str | Path, group_short: bool = False) -> tuple[list[Paragraph], dict[str, Path], list[str]]:
     """Read every file in a folder. Returns (paragraphs, pdf paths by doc id, warnings)."""
     paras, pdfs, warnings, used = [], {}, [], set()
     folder = Path(folder)
@@ -176,7 +237,7 @@ def load_folder(folder: str | Path) -> tuple[list[Paragraph], dict[str, Path], l
             continue
         doc_id = unique_id(safe_id(path.stem), used)
         try:
-            p, pdf = load_document(path, doc_id)
+            p, pdf = load_document(path, doc_id, group_short)
         except IngestError as err:
             warnings.append(str(err))
             continue

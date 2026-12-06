@@ -8,3 +8,4 @@ __pycache__/
 venv/
 *.pyc
 logs_v2/
+data/extra/*.pdf

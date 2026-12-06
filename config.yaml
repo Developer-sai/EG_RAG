@@ -8,7 +8,9 @@ models:
   generators:
     proprietary: openai/gpt-4.1-mini
     open_weight: meta-llama/llama-3.3-70b-instruct
-  judge: google/gemini-2.5-flash        # different family from both generators
+  judge: google/gemini-2.5-flash        # different family from both generators. Used for the 10-question study; its
+                                        # answers are cached in data/cache, but OpenRouter no longer serves this model
+  judge_manual: google/gemini-3.8-flash # judge for the extra manual experiment (same family, still not a generator family)
   temperature: 0
   max_tokens: 800
 

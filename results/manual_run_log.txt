@@ -1,0 +1,95 @@
+﻿S5: 689 paragraphs; gold quote not found for ['M04', 'M05']
+S5_interactive: 332 paragraphs; gold quote not found for none
+.venv\Scripts\python.exe : 
+At line:1 char:686
++ ... lyContinue; .venv\Scripts\python.exe eval\run_manual.py *> results\ma ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 103/103 [00:00<00:00, 1606.05it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits 
+and faster downloads.
+
+Loading weights:   0%|          | 0/105 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 105/105 [00:00<00:00, 1518.49it/s]
+C:\Users\ranga\OneDrive\Desktop\Thesis\Code\.venv\Lib\site-packages\torch\jit\_script.py:1491: FutureWarning: 
+`torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+
+Loading weights:   0%|          | 0/106 [00:00<?, ?it/s]
+Loading weights:  12%|█▏        | 13/106 [00:00<00:00, 102.00it/s]
+Loading weights:  24%|██▎       | 25/106 [00:00<00:00, 102.37it/s]
+Loading weights:  34%|███▍      | 36/106 [00:00<00:00, 102.77it/s]
+Loading weights:  44%|████▍     | 47/106 [00:00<00:00, 103.33it/s]
+Loading weights: 100%|██████████| 106/106 [00:00<00:00, 227.64it/s]
+
+             S5 proprietary: 1/15
+             S5 proprietary: 2/15
+             S5 proprietary: 3/15
+             S5 proprietary: 4/15
+             S5 proprietary: 5/15
+             S5 proprietary: 6/15
+             S5 proprietary: 7/15
+             S5 proprietary: 8/15
+             S5 proprietary: 9/15
+             S5 proprietary: 10/15
+             S5 proprietary: 11/15
+             S5 proprietary: 12/15
+             S5 proprietary: 13/15
+             S5 proprietary: 14/15
+             S5 proprietary: 15/15  -> proprietary__S5.jsonl
+
+ S5_interactive proprietary: 1/15
+ S5_interactive proprietary: 2/15
+ S5_interactive proprietary: 3/15
+ S5_interactive proprietary: 4/15
+ S5_interactive proprietary: 5/15
+ S5_interactive proprietary: 6/15
+ S5_interactive proprietary: 7/15
+ S5_interactive proprietary: 8/15
+ S5_interactive proprietary: 9/15
+ S5_interactive proprietary: 10/15
+ S5_interactive proprietary: 11/15
+ S5_interactive proprietary: 12/15
+ S5_interactive proprietary: 13/15
+ S5_interactive proprietary: 14/15
+ S5_interactive proprietary: 15/15  -> proprietary__S5_interactive.jsonl
+
+             S5 open_weight: 1/15
+             S5 open_weight: 2/15
+             S5 open_weight: 3/15
+             S5 open_weight: 4/15
+             S5 open_weight: 5/15
+             S5 open_weight: 6/15
+             S5 open_weight: 7/15
+             S5 open_weight: 8/15
+             S5 open_weight: 9/15
+             S5 open_weight: 10/15
+             S5 open_weight: 11/15
+             S5 open_weight: 12/15
+             S5 open_weight: 13/15
+             S5 open_weight: 14/15
+             S5 open_weight: 15/15  -> open_weight__S5.jsonl
+
+ S5_interactive open_weight: 1/15
+ S5_interactive open_weight: 2/15
+ S5_interactive open_weight: 3/15
+ S5_interactive open_weight: 4/15
+ S5_interactive open_weight: 5/15
+ S5_interactive open_weight: 6/15
+ S5_interactive open_weight: 7/15
+ S5_interactive open_weight: 8/15
+ S5_interactive open_weight: 9/15
+ S5_interactive open_weight: 10/15
+ S5_interactive open_weight: 11/15
+ S5_interactive open_weight: 12/15
+ S5_interactive open_weight: 13/15
+ S5_interactive open_weight: 14/15
+ S5_interactive open_weight: 15/15  -> open_weight__S5_interactive.jsonl
+  generator         system  questions  errors  accuracy  doc_hit  page_hit  para_hit  span_f1  status_correct  false_grounding  false_abstention  latency_s  unsupported_rate
+open_weight             S5         15       0     0.533    0.500     0.375     0.375    0.375           0.733            0.267             0.267      4.783             0.400
+open_weight S5_interactive         15       0     0.867    0.900     0.900     0.900    0.788           1.000            0.200             0.000      6.559             0.214
+proprietary             S5         15       0     0.533    0.375     0.250     0.250    0.250           0.667            0.133             0.333      4.713             0.300
+proprietary S5_interactive         15       0     1.000    1.000     1.000     1.000    0.864           1.000            0.067             0.000      5.643             0.071
